@@ -354,6 +354,32 @@ impl RpcOut {
     }
 }
 
+pub(crate) struct RpcLog<'a> {
+    rpc: &'a RpcOut,
+}
+
+impl<'a> RpcLog<'a> {
+    pub(crate) fn new(rpc: &'a RpcOut) -> RpcLog<'a> {
+        RpcLog { rpc }
+    }
+}
+
+impl<'a> Debug for RpcLog<'a> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut b = f.debug_struct("RpcLog");
+        // can add some form of RpcType
+        match self.rpc {
+            RpcOut::Forward { message_id, .. } | RpcOut::Publish { message_id, .. } => {
+                b.field("MessageId", message_id);
+            }
+            _ => {
+                b.field("RpcOut", self);
+            }
+        }
+        b.finish()
+    }
+}
+
 impl From<RpcOut> for proto::RPC {
     /// Converts the RPC into protobuf format.
     fn from(rpc: RpcOut) -> Self {
